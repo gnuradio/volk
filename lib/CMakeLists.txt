@@ -255,6 +255,24 @@ else(neon_compile_result)
     overrule_arch(neonv8 "Compiler doesn't support NEON")
 endif(neon_compile_result)
 set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS_SAVED}")
+
+########################################################################
+# Check for SVE intrinsics support
+########################################################################
+
+# A compiler may accept -march=armv8-a+sve without shipping the ACLE
+# intrinsics header (e.g. GCC < 10), so compile real intrinsics.
+set(CMAKE_REQUIRED_FLAGS "-march=armv8-a+sve")
+check_c_source_compiles("#include <arm_sve.h>
+int main(){ svbool_t p = svwhilelt_b32(0, 4);
+    svfloat32_t v = svdup_f32(1.0f);
+    return (int)svaddv_f32(p, svmul_f32_x(p, v, v)); }" have_sve_result)
+unset(CMAKE_REQUIRED_FLAGS)
+
+if(NOT have_sve_result)
+    overrule_arch(sve "Compiler doesn't support SVE intrinsics")
+endif()
+
 ########################################################################
 # implement overruling in the ORC case,
 # since ORC always passes flag detection
