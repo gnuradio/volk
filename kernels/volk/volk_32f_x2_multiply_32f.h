@@ -424,4 +424,28 @@ static inline void volk_32f_x2_multiply_32f_rvv(float* cVector,
 }
 #endif /*LV_HAVE_RVV*/
 
+#ifdef LV_HAVE_SVE
+#include <arm_sve.h>
+
+/*!
+ * Vector-length-agnostic: svcntw() is the number of floats per SVE register
+ * (4 on 128-bit hardware, 8 on 256-bit Graviton3, ...). The whilelt
+ * predicate disables lanes past num_points, so no scalar tail loop is needed.
+ */
+static inline void volk_32f_x2_multiply_32f_sve(float* cVector,
+                                                const float* aVector,
+                                                const float* bVector,
+                                                unsigned int num_points)
+{
+    const uint64_t n = num_points;
+    const uint64_t step = svcntw();
+    for (uint64_t i = 0; i < n; i += step) {
+        const svbool_t pg = svwhilelt_b32_u64(i, n);
+        const svfloat32_t a = svld1_f32(pg, aVector + i);
+        const svfloat32_t b = svld1_f32(pg, bVector + i);
+        svst1_f32(pg, cVector + i, svmul_f32_x(pg, a, b));
+    }
+}
+#endif /* LV_HAVE_SVE */
+
 #endif /* INCLUDED_volk_32f_x2_multiply_32f_a_H */
