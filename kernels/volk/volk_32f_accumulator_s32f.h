@@ -399,4 +399,35 @@ static inline void volk_32f_accumulator_s32f_rvv(float* result,
 }
 #endif /*LV_HAVE_RVV*/
 
+#ifdef LV_HAVE_SVE
+#include <arm_sve.h>
+
+static inline void volk_32f_accumulator_s32f_sve(float* result,
+                                                 const float* inputBuffer,
+                                                 unsigned int num_points)
+{
+    const uint64_t n = num_points;
+    const uint64_t step = svcntw();
+    const svbool_t all = svptrue_b32();
+    svfloat32_t sum0 = svdup_n_f32(0.0f);
+    svfloat32_t sum1 = svdup_n_f32(0.0f);
+    uint64_t i = 0;
+    // 2x unrolled loop for better instruction-level parallelism
+    for (; i + 2 * step <= n; i += 2 * step) {
+        const svfloat32_t a0 = svld1_f32(all, inputBuffer + i);
+        const svfloat32_t a1 = svld1_f32(all, inputBuffer + i + step);
+        __VOLK_PREFETCH(inputBuffer + i + 2 * step);
+        sum0 = svadd_f32_x(all, sum0, a0);
+        sum1 = svadd_f32_x(all, sum1, a1);
+    }
+    for (; i < n; i += step) {
+        const svbool_t pg = svwhilelt_b32_u64(i, n);
+        const svfloat32_t a = svld1_f32(pg, inputBuffer + i);
+        sum0 = svadd_f32_m(pg, sum0, a);
+    }
+    // Combine accumulators
+    *result = svaddv_f32(all, svadd_f32_x(all, sum0, sum1));
+}
+#endif /* LV_HAVE_SVE */
+
 #endif /* INCLUDED_volk_32f_accumulator_s32f_a_H */
