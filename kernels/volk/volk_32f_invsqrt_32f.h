@@ -414,28 +414,8 @@ volk_32f_invsqrt_32f_rvv(float* cVector, const float* aVector, unsigned int num_
     for (size_t vl; n > 0; n -= vl, aVector += vl, cVector += vl) {
         vl = __riscv_vsetvl_e32m8(n);
         vfloat32m8_t a = __riscv_vle32_v_f32m8(aVector, vl);
-        vfloat32m8_t half = __riscv_vfmv_v_f_f32m8(0.5f, vl);
-        vfloat32m8_t three_halfs = __riscv_vfmv_v_f_f32m8(1.5f, vl);
-
-        // Initial estimate (~7-bit precision): +Inf for +0, 0 for +Inf
-        vfloat32m8_t x0 = __riscv_vfrsqrt7(a, vl);
-
-        // Two Newton-Raphson iterations: x = x * (1.5 - 0.5 * a * x * x)
-        vfloat32m8_t half_a = __riscv_vfmul(half, a, vl);
-        vfloat32m8_t x1 = __riscv_vfmul(
-            x0, __riscv_vfnmsac(three_halfs, half_a, __riscv_vfmul(x0, x0, vl), vl), vl);
-        x1 = __riscv_vfmul(
-            x1, __riscv_vfnmsac(three_halfs, half_a, __riscv_vfmul(x1, x1, vl), vl), vl);
-
-        // For +0 and +Inf inputs, x0 is correct but NR produces NaN due to Inf*0
-        // Blend: use x0 where a == +0 or a == +Inf, else use x1
-        vuint32m8_t a_bits = __riscv_vreinterpret_v_f32m8_u32m8(a);
-        vbool4_t zero_mask = __riscv_vmseq_vx_u32m8_b4(a_bits, 0x00000000, vl);
-        vbool4_t inf_mask = __riscv_vmseq_vx_u32m8_b4(a_bits, 0x7F800000, vl);
-        vbool4_t special_mask = __riscv_vmor_mm_b4(zero_mask, inf_mask, vl);
-        vfloat32m8_t result = __riscv_vmerge_vvm_f32m8(x1, x0, special_mask, vl);
-
-        __riscv_vse32(cVector, result, vl);
+        vfloat32m8_t root = __riscv_vfsqrt_v_f32m8(a, vl);
+        __riscv_vse32(cVector, __riscv_vfrdiv_vf_f32m8(root, 1.f, vl), vl);
     }
 }
 #endif /*LV_HAVE_RVV*/
