@@ -580,7 +580,7 @@ volk_32f_cos_32f_rvv(float* bVector, const float* aVector, unsigned int num_poin
         vl = __riscv_vsetvl_e32m2(n);
         vfloat32m2_t v = __riscv_vle32_v_f32m2(aVector, vl);
         vfloat32m2_t s = __riscv_vfabs(v, vl);
-        vint32m2_t q = __riscv_vfcvt_x(__riscv_vfmul(s, c4oPi, vl), vl);
+        vint32m2_t q = __riscv_vfcvt_rtz_x(__riscv_vfmul(s, c4oPi, vl), vl);
         vfloat32m2_t r = __riscv_vfcvt_f(__riscv_vadd(q, __riscv_vand(q, 1, vl), vl), vl);
 
         s = __riscv_vfnmsac(s, cPio4a, r, vl);
