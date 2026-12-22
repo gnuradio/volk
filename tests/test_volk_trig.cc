@@ -11,6 +11,7 @@
 #include <volk/volk.h>
 
 #include <array>
+#include <cfenv>
 #include <cmath>
 #include <limits>
 #include <numbers>
@@ -82,6 +83,42 @@ TEST(VolkTrig, HalfWaveRangeReductionAndFallback)
     }
     if (!tested) {
         GTEST_SKIP() << "No supported half-wave SIMD implementations";
+    }
+}
+
+TEST(VolkTrig, RvvQuadrantSelection)
+{
+    const std::array kernels{
+        TrigKernel{ volk_32f_sin_32f_manual, volk_32f_sin_32f_get_func_desc(), std::sin },
+        TrigKernel{ volk_32f_cos_32f_manual, volk_32f_cos_32f_get_func_desc(), std::cos },
+        TrigKernel{ volk_32f_tan_32f_manual, volk_32f_tan_32f_get_func_desc(), std::tan },
+    };
+    const std::array angles{ 0.5f, 1.0f, 1.5f, 2.0f, 3.0f, 4.0f, 5.0f, -1.5f };
+    const int original = std::fegetround();
+    ASSERT_NE(original, -1);
+    bool tested = false;
+    for (const auto& kernel : kernels) {
+        for (const auto& impl : get_kernel_implementation_name_list(kernel.descriptor)) {
+            if (impl != "rvv") {
+                continue;
+            }
+            tested = true;
+            for (int mode : { FE_TONEAREST, FE_UPWARD }) {
+                std::array<float, angles.size()> output{};
+                ASSERT_EQ(std::fesetround(mode), 0);
+                kernel.run(output.data(), angles.data(), angles.size(), impl.c_str());
+                ASSERT_EQ(std::fesetround(original), 0);
+                for (size_t i = 0; i < angles.size(); ++i) {
+                    const float expected = kernel.reference(angles[i]);
+                    EXPECT_NEAR(
+                        output[i], expected, 0.002f * std::fmax(1.f, std::abs(expected)))
+                        << "angle " << angles[i] << " mode " << mode;
+                }
+            }
+        }
+    }
+    if (!tested) {
+        GTEST_SKIP() << "No RVV implementation";
     }
 }
 
