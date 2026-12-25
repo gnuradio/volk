@@ -189,3 +189,19 @@ INSTANTIATE_TEST_SUITE_P(
                          volk_32fc_s32fc_x2_rotator2_32fc_get_func_desc())),
                      testing::ValuesIn(large_vector_sizes)),
     generate_volk_test_name());
+
+TEST(volk_32fc_s32fc_x2_rotator2_32fc_empty, keeps_phase)
+{
+    const lv_32fc_t phase_increment = std::polar(1.0f, 0.07f);
+    const lv_32fc_t initial_phase = std::polar(1.0f, 0.5f);
+    const volk::vector<lv_32fc_t> input(1);
+    volk::vector<lv_32fc_t> result(1);
+
+    for (const auto& name : get_kernel_implementation_name_list(
+             volk_32fc_s32fc_x2_rotator2_32fc_get_func_desc())) {
+        lv_32fc_t phase = initial_phase;
+        volk_32fc_s32fc_x2_rotator2_32fc_manual(
+            result.data(), input.data(), &phase_increment, &phase, 0, name.c_str());
+        EXPECT_NEAR(std::abs(phase - initial_phase), 0.0f, 1.0e-6f) << name;
+    }
+}
