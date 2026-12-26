@@ -847,6 +847,10 @@ static inline void volk_32fc_s32fc_x2_rotator2_32fc_rvv(lv_32fc_t* outVector,
                                                         lv_32fc_t* phase,
                                                         unsigned int num_points)
 {
+    if (num_points == 0) {
+        return; // keep phase, the correction at the end expects at least one iteration
+    }
+
     size_t vlmax = __riscv_vsetvlmax_e32m2();
     vlmax = vlmax < ROTATOR_RELOAD ? vlmax : ROTATOR_RELOAD;
 
@@ -923,6 +927,10 @@ static inline void volk_32fc_s32fc_x2_rotator2_32fc_rvvseg(lv_32fc_t* outVector,
                                                            lv_32fc_t* phase,
                                                            unsigned int num_points)
 {
+    if (num_points == 0) {
+        return; // keep phase, the correction at the end expects at least one iteration
+    }
+
     size_t vlmax = __riscv_vsetvlmax_e32m2();
     vlmax = vlmax < ROTATOR_RELOAD ? vlmax : ROTATOR_RELOAD;
 
