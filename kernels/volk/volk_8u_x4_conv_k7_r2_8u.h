@@ -45,6 +45,9 @@
 #ifndef INCLUDED_volk_8u_x4_conv_k7_r2_8u_H
 #define INCLUDED_volk_8u_x4_conv_k7_r2_8u_H
 
+#include <stdint.h>
+#include <string.h>
+
 typedef union {
     unsigned char /*DECISIONTYPE*/ t[64 /*NUMSTATES*/ / 8 /*DECISIONTYPE_BITSIZE*/];
     unsigned int w[64 /*NUMSTATES*/ / 32];
@@ -80,11 +83,11 @@ static inline void BFLY(int i,
                         unsigned char* syms,
                         unsigned char* Y,
                         unsigned char* X,
-                        decision_t* d,
+                        uint32_t dec_words[2],
                         unsigned char* Branchtab)
 {
     int j;
-    unsigned int decision0, decision1;
+    uint32_t decision0, decision1;
     unsigned char metric, m0, m1, m2, m3;
     unsigned short metricsum;
 
@@ -112,9 +115,7 @@ static inline void BFLY(int i,
     Y[2 * i] = decision0 ? m1 : m0;
     Y[2 * i + 1] = decision1 ? m3 : m2;
 
-    d->w[i / (sizeof(unsigned int) * 8 / 2) +
-         s * (sizeof(decision_t) / sizeof(unsigned int))] |=
-        (decision0 | decision1 << 1) << ((2 * i) & (sizeof(unsigned int) * 8 - 1));
+    dec_words[i / 16] |= (decision0 | (decision1 << 1)) << ((2 * i) & 31);
 }
 
 
@@ -468,9 +469,11 @@ static inline void volk_8u_x4_conv_k7_r2_8u_generic(unsigned char* Y,
     int s, i;
     for (s = 0; s < nbits; s++) {
         void* tmp;
+        uint32_t dec_words[2] = { 0, 0 };
         for (i = 0; i < NUMSTATES / 2; i++) {
-            BFLY(i, s, syms, Y, X, (decision_t*)dec, Branchtab);
+            BFLY(i, s, syms, Y, X, dec_words, Branchtab);
         }
+        memcpy(dec + (size_t)s * sizeof(dec_words), dec_words, sizeof(dec_words));
 
         renormalize(Y);
 
