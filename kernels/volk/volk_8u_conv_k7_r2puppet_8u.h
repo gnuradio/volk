@@ -10,6 +10,7 @@
 #ifndef INCLUDED_volk_8u_conv_k7_r2puppet_8u_H
 #define INCLUDED_volk_8u_conv_k7_r2puppet_8u_H
 
+#include <stdint.h>
 #include <string.h>
 #include <volk/volk.h>
 #include <volk/volk_8u_x4_conv_k7_r2_8u.h>
@@ -59,11 +60,14 @@ static inline int chainback_viterbi(unsigned char* data,
     int retval;
     int dif = tailsize - (d_k - 1);
     // printf("break, %d, %d\n", dif, (nbits+dif)%d_framebits);
-    p_decision_t dec;
     while (nbits-- > d_framebits - (d_k - 1)) {
         int k;
-        dec.t = &d[nbits * d_decision_t_size];
-        k = (dec.w[(endstate >> d_ADDSHIFT) / 32] >> ((endstate >> d_ADDSHIFT) % 32)) & 1;
+        uint32_t dec_word;
+        memcpy(&dec_word,
+               &d[nbits * d_decision_t_size +
+                  ((endstate >> d_ADDSHIFT) / 32) * sizeof(dec_word)],
+               sizeof(dec_word));
+        k = (dec_word >> ((endstate >> d_ADDSHIFT) % 32)) & 1;
 
         endstate = (endstate >> 1) | (k << (d_k - 2 + d_ADDSHIFT));
         // data[((nbits+dif)%nbits)>>3] = endstate>>d_SUBSHIFT;
@@ -76,10 +80,12 @@ static inline int chainback_viterbi(unsigned char* data,
 
     while (nbits-- != 0) {
         int k;
-
-        dec.t = &d[nbits * d_decision_t_size];
-
-        k = (dec.w[(endstate >> d_ADDSHIFT) / 32] >> ((endstate >> d_ADDSHIFT) % 32)) & 1;
+        uint32_t dec_word;
+        memcpy(&dec_word,
+               &d[nbits * d_decision_t_size +
+                  ((endstate >> d_ADDSHIFT) / 32) * sizeof(dec_word)],
+               sizeof(dec_word));
+        k = (dec_word >> ((endstate >> d_ADDSHIFT) % 32)) & 1;
 
         endstate = (endstate >> 1) | (k << (d_k - 2 + d_ADDSHIFT));
         data[((nbits + dif) % d_framebits)] = k;
