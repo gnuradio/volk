@@ -136,11 +136,10 @@ volk_32f_tan_32f_a_avx2_fma(float* bVector, const float* aVector, unsigned int n
             _mm256_cvtepi32_ps(_mm256_and_si256(_mm256_add_epi32(q, ones), twos)),
             fzeroes,
             _CMP_NEQ_UQ);
-        condition2 = _mm256_cmp_ps(
+        condition2 = _mm256_xor_ps(
             _mm256_cmp_ps(
                 _mm256_cvtepi32_ps(_mm256_and_si256(q, fours)), fzeroes, _CMP_NEQ_UQ),
-            _mm256_cmp_ps(aVal, fzeroes, _CMP_LT_OS),
-            _CMP_NEQ_UQ);
+            _mm256_cmp_ps(aVal, fzeroes, _CMP_LT_OS));
         condition3 = _mm256_cmp_ps(
             _mm256_cvtepi32_ps(_mm256_and_si256(_mm256_add_epi32(q, twos), fours)),
             fzeroes,
@@ -247,11 +246,10 @@ volk_32f_tan_32f_a_avx2(float* bVector, const float* aVector, unsigned int num_p
             _mm256_cvtepi32_ps(_mm256_and_si256(_mm256_add_epi32(q, ones), twos)),
             fzeroes,
             _CMP_NEQ_UQ);
-        condition2 = _mm256_cmp_ps(
+        condition2 = _mm256_xor_ps(
             _mm256_cmp_ps(
                 _mm256_cvtepi32_ps(_mm256_and_si256(q, fours)), fzeroes, _CMP_NEQ_UQ),
-            _mm256_cmp_ps(aVal, fzeroes, _CMP_LT_OS),
-            _CMP_NEQ_UQ);
+            _mm256_cmp_ps(aVal, fzeroes, _CMP_LT_OS));
         condition3 = _mm256_cmp_ps(
             _mm256_cvtepi32_ps(_mm256_and_si256(_mm256_add_epi32(q, twos), fours)),
             fzeroes,
@@ -352,9 +350,9 @@ volk_32f_tan_32f_a_sse4_1(float* bVector, const float* aVector, unsigned int num
 
         condition1 = _mm_cmpneq_ps(
             _mm_cvtepi32_ps(_mm_and_si128(_mm_add_epi32(q, ones), twos)), fzeroes);
-        condition2 = _mm_cmpneq_ps(
-            _mm_cmpneq_ps(_mm_cvtepi32_ps(_mm_and_si128(q, fours)), fzeroes),
-            _mm_cmplt_ps(aVal, fzeroes));
+        condition2 =
+            _mm_xor_ps(_mm_cmpneq_ps(_mm_cvtepi32_ps(_mm_and_si128(q, fours)), fzeroes),
+                       _mm_cmplt_ps(aVal, fzeroes));
         condition3 = _mm_cmpneq_ps(
             _mm_cvtepi32_ps(_mm_and_si128(_mm_add_epi32(q, twos), fours)), fzeroes);
 
@@ -456,11 +454,10 @@ volk_32f_tan_32f_u_avx2_fma(float* bVector, const float* aVector, unsigned int n
             _mm256_cvtepi32_ps(_mm256_and_si256(_mm256_add_epi32(q, ones), twos)),
             fzeroes,
             _CMP_NEQ_UQ);
-        condition2 = _mm256_cmp_ps(
+        condition2 = _mm256_xor_ps(
             _mm256_cmp_ps(
                 _mm256_cvtepi32_ps(_mm256_and_si256(q, fours)), fzeroes, _CMP_NEQ_UQ),
-            _mm256_cmp_ps(aVal, fzeroes, _CMP_LT_OS),
-            _CMP_NEQ_UQ);
+            _mm256_cmp_ps(aVal, fzeroes, _CMP_LT_OS));
         condition3 = _mm256_cmp_ps(
             _mm256_cvtepi32_ps(_mm256_and_si256(_mm256_add_epi32(q, twos), fours)),
             fzeroes,
@@ -567,11 +564,10 @@ volk_32f_tan_32f_u_avx2(float* bVector, const float* aVector, unsigned int num_p
             _mm256_cvtepi32_ps(_mm256_and_si256(_mm256_add_epi32(q, ones), twos)),
             fzeroes,
             _CMP_NEQ_UQ);
-        condition2 = _mm256_cmp_ps(
+        condition2 = _mm256_xor_ps(
             _mm256_cmp_ps(
                 _mm256_cvtepi32_ps(_mm256_and_si256(q, fours)), fzeroes, _CMP_NEQ_UQ),
-            _mm256_cmp_ps(aVal, fzeroes, _CMP_LT_OS),
-            _CMP_NEQ_UQ);
+            _mm256_cmp_ps(aVal, fzeroes, _CMP_LT_OS));
         condition3 = _mm256_cmp_ps(
             _mm256_cvtepi32_ps(_mm256_and_si256(_mm256_add_epi32(q, twos), fours)),
             fzeroes,
@@ -673,9 +669,9 @@ volk_32f_tan_32f_u_sse4_1(float* bVector, const float* aVector, unsigned int num
 
         condition1 = _mm_cmpneq_ps(
             _mm_cvtepi32_ps(_mm_and_si128(_mm_add_epi32(q, ones), twos)), fzeroes);
-        condition2 = _mm_cmpneq_ps(
-            _mm_cmpneq_ps(_mm_cvtepi32_ps(_mm_and_si128(q, fours)), fzeroes),
-            _mm_cmplt_ps(aVal, fzeroes));
+        condition2 =
+            _mm_xor_ps(_mm_cmpneq_ps(_mm_cvtepi32_ps(_mm_and_si128(q, fours)), fzeroes),
+                       _mm_cmplt_ps(aVal, fzeroes));
         condition3 = _mm_cmpneq_ps(
             _mm_cvtepi32_ps(_mm_and_si128(_mm_add_epi32(q, twos), fours)), fzeroes);
 

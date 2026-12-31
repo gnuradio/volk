@@ -125,7 +125,10 @@ std::vector<volk_test_case_t> init_test_list(volk_test_params_t test_params)
     QA(VOLK_INIT_TEST(volk_32f_sin_32f, test_params))
     QA(VOLK_INIT_TEST(volk_32f_cos_32f, test_params))
     QA(VOLK_INIT_TEST(volk_32f_sincos_32f_x2, test_params))
-    QA(VOLK_INIT_TEST(volk_32f_tan_32f, test_params_inacc))
+
+    volk_test_params_t test_params_tan(test_params_inacc);
+    test_params_tan.add_float_edge_cases({ -4.f, 4.f });
+    QA(VOLK_INIT_TEST(volk_32f_tan_32f, test_params_tan))
 
     volk_test_params_t test_params_atan(test_params);
     test_params_atan.add_float_edge_cases({ std::nanf(""),
